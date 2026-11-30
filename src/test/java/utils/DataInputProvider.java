@@ -1,0 +1,71 @@
+package utils;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.util.concurrent.SynchronousQueue;
+
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+public class DataInputProvider{
+
+	public static String[][] getSheet(String dataExcelName,String dataSheetName) {
+
+		String[][] data = null;
+
+		try {
+			System.out.println("dataExcelName"+dataExcelName);
+			System.out.println("dataSheetName"+dataSheetName);
+			
+			
+			
+			FileInputStream fis = new FileInputStream(new File("./data/"+dataExcelName+".xlsx"));
+			XSSFWorkbook workbook = new XSSFWorkbook(fis);
+			XSSFSheet sheet = workbook.getSheet(dataSheetName);	
+
+			// get the number of rows
+			int rowCount = sheet.getLastRowNum();
+
+			// get the number of columns
+			int columnCount = sheet.getRow(0).getLastCellNum();
+			
+
+			data = new String[rowCount][columnCount];
+
+			// loop through the rows
+			for(int i=1; i <rowCount+1; i++){
+				try {
+					XSSFRow row = sheet.getRow(i);
+					for(int j=0; j <columnCount; j++){ // loop through the columns
+						try {
+							String cellValue = "";
+							try{
+								cellValue = row.getCell(j).getStringCellValue();
+							}catch(NullPointerException e){
+
+							}
+
+							data[i-1][j]  = cellValue; // add to the data array
+						} catch (Exception e) {
+ 							e.printStackTrace();
+						}				
+					}
+
+				} catch (Exception e) {
+ 					e.printStackTrace();
+				}
+			}
+			fis.close();
+			workbook.close();
+		} catch (Exception e) {
+ 			e.printStackTrace();
+		}
+
+		return data;
+
+		
+	}
+
+
+}
